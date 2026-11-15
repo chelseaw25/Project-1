@@ -1,5 +1,5 @@
 ---
-title: "Project 3: The Birthday Problem"
+title: "Project 3: Does a Shuffled Playlist Repeat Artists"
 author: "Chelsea Williams"
 date: November 5th, 2026
 format:
@@ -13,12 +13,13 @@ execute:
 
 ## Plan
 
-In this project I estimate the probability that at least two people in a group share a birthday. I use real U.S. birth data to estimate how likely each calendar day is, then simulate many groups of different sizes. I compare the "real birthdays" results to the "all days equally likely" results to see if the unevenness matters.
+In this project I estimate the probability that a shuffled playlist plays two songs by the same artist back to back. This is hard to calculate by hand because artists have very different numbers of songs, and those numbers differ across genres. I use real Spotify data to build a pool of songs for each genre. Then I simulate many random playlists of different lengths and record how often an artist repeats in a row. I compare the six genres to see where repeats are most likely.
 
 ## Data Source
 
-The data are `US_births_2000-2014_SSA.csv` from the FiveThirtyEight data repository:
-<https://github.com/fivethirtyeight/data/tree/master/births>. The original source of the numbers is the U.S. Social Security Administration, which records the number of births each day from 2000 to 2014. FiveThirtyEight published the data for their article "Some People Are Too Superstitious To Have A Baby On Friday The 13th."
+The data are `spotify_songs.csv` from TidyTuesday, week of 2020-01-21:
+<https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-01-21>.
+The original source is Spotify. The song information was pulled from Spotify's Web API using the `spotifyr` R package, and each song is labeled with the genre of the Spotify playlist it appeared in.
 
 ## Setup and Data
 
@@ -26,96 +27,106 @@ The data are `US_births_2000-2014_SSA.csv` from the FiveThirtyEight data reposit
 library(tidyverse)
 set.seed(2026)
 
-births <- read_csv("US_births_2000-2014_SSA.csv")
+songs_raw <- read_csv("spotify_songs.csv")
 
-glimpse(births)
+glimpse(songs_raw)
 ```
 
-Each row is one calendar day, and `births` is the number of U.S. births on that day. To get the probability of a random person having each birthday, I add up births across all years for each month and day, then divide by the grand total.
+Each row is a song appearing in a playlist. I use the variables `track_artist` and `playlist_genre`. The same song can appear in several playlists, so I keep each song once per genre and drop songs with no artist listed.
 
 ```{r}
-day_probs <- births |>
-  group_by(month, date_of_month) |>
-  summarize(total_births = sum(births), .groups = "drop") |>
-  mutate(prob = total_births / sum(total_births))
+songs <- songs_raw |>
+  filter(!is.na(track_artist))|>
+  distinct(playlist_genre, track_id, .keep_all = TRUE)|>
+  select(playlist_genre, track_id, track_artist)
 
-# "Nothing special" comparison: every day equally likely
-uniform_probs <- rep(1 / nrow(day_probs), nrow(day_probs))
+genre_summary <- songs |>
+  group_by(playlist_genre) |>
+  summarize(
+    n_songs = n(),
+    n_artists = n_distinct(track_artist),
+    songs_per_artist = n_songs / n_artists
+  )
+
+genre_summary
 ```
+
+The table shows, for each genre, how many songs and how many distinct artists are in the pool, and the average number of songs per artist. Genres with more songs per artist have more artists who could repeat.
 
 ### Visualizing the original data
 
 ```{r}
-day_probs |>
-  mutate(day_number = row_number()) |>
-  ggplot(aes(x = day_number, y = prob)) +
-  geom_point(alpha = 0.6) +
-  geom_hline(yintercept = 1 / nrow(day_probs), color = "red") +
+genre_summary |>
+  ggplot(aes(x = reorder(playlist_genre, songs_per_artist),
+             y = songs_per_artist, fill = playlist_genre)) +
+  geom_col(show.legend = FALSE) +
   labs(
-    title = "Not All Birthdays Are Equally Likely",
-    x = "Day of the year (1 = Jan 1)",
-    y = "Probability a random person is born on that day"
+    title = "Average Number of Songs per Artist, by Genre",
+    x = "Genre",
+    y = "Songs per artist (average)"
   )
 ```
 
-Each point is one calendar day. The red line is what we would see if every day were equally likely. Most days sit near the line, but some fall well below it, and a cluster of days sits above it. So the equal-days assumption is not perfectly true, which is why a simulation helps.
+Each bar is one genre, and its height is the average number of songs each artist has in that genre's pool. Genres with taller bars have artists who appear more often, so a random song is more likely to share an artist with another song. This is the feature that makes repeats more likely.
+
 
 ## Description of the Simulation
 
-I wrote two functions. The first, `has_shared_birthday()`, builds one random group of `n` people. It draws a birthday for each person using the given probabilities and returns `TRUE` if any two people share a day. The second, `estimate_prob()`, repeats that process many times with `map_lgl()` and takes the proportion of groups that had a match, which estimates the probability. I then use `map_dbl()` to run `estimate_prob()` for every group size from 2 to 60, once with the real birthday probabilities and once with equal probabilities.
+I wrote two functions. `back_to_back()` takes the list of artists for one genre (one entry per song) and a playlist length `n`. It randomly picks `n` songs without replacement, which gives a random shuffled order. It returns `TRUE` if any two neighboring songs have the same artist. `estimate_prob()` repeats this many times with `map_lgl()` and takes the proportion of `TRUE` results, which estimates the probability of a back-to-back repeat. I then use `map2_dbl()` to run `estimate_prob()` for every combination of genre and playlist length, so I don't have to write out each case by hand.
 
 ```{r}
-# One simulated group: is there at least one shared birthday?
-has_shared_birthday <- function(n, probs) {
-  days <- sample(seq_along(probs), size = n, replace = TRUE, prob = probs)
-  any(duplicated(days))
+# One shuffled playlist: do any two neighboring songs share an artist?
+back_to_back <- function(artists, n) {
+  playlist <- sample(artists, size = n, replace = FALSE)
+  any(playlist[-1] == playlist[-n])
 }
 
-# Repeat many times and estimate the probability
-estimate_prob <- function(n, probs, reps = 5000) {
-  results <- map_lgl(1:reps, ~ has_shared_birthday(n, probs))
+# Repeat many times to estimate the probability
+estimate_prob <- function(artists, n, reps = 2000) {
+  results <- map_lgl(1:reps, ~ back_to_back(artists, n))
   mean(results)
 }
 
-sim_results <- tibble(n = 2:60) |>
-  mutate(
-    real    = map_dbl(n, estimate_prob, probs = day_probs$prob),
-    uniform = map_dbl(n, estimate_prob, probs = uniform_probs)
-  )
+# A list with one vector of artists per genre
+artists_by_genre <- split(songs$track_artist, songs$playlist_genre)
+
+sim_results <- expand_grid(
+  genre = names(artists_by_genre),
+  n = seq(10, 200, by = 10)
+) |>
+  mutate(prob = map2_dbl(genre, n, ~ estimate_prob(artists_by_genre[[.x]], .y)))
 
 head(sim_results)
 ```
 
-```{r}
-sim_long <- sim_results |>
-  pivot_longer(cols = c(real, uniform),
-               names_to = "model",
-               values_to = "prob") |>
-  mutate(model = recode(model,
-                        real = "Real birth data",
-                        uniform = "All days equally likely"))
+This table shows the first few simulation results: each row is a genre and playlist length, with the estimated probability of a back-to-back repeat.
 
-sim_long |>
-  ggplot(aes(x = n, y = prob, color = model)) +
+```{r}
+sim_results |>
+  ggplot(aes(x = n, y = prob, color = genre)) +
   geom_line(linewidth = 1) +
-  geom_hline(yintercept = 0.5, linetype = "dashed") +
   labs(
-    title = "Probability of a Shared Birthday by Group Size",
-    x = "Number of people in the group",
-    y = "Estimated probability of at least one shared birthday",
-    color = "Birthday assumption"
+    title = "Chance a Shuffled Playlist Repeats an Artist Back to Back",
+    x = "Number of songs in the playlist",
+    y = "Estimated probability of at least one back-to-back repeat",
+    color = "Genre"
   )
 ```
 
 ```{r}
-min_real <- sim_results |> filter(real >= 0.5) |> summarize(min(n)) |> pull()
-min_uniform <- sim_results |> filter(uniform >= 0.5) |> summarize(min(n)) |> pull()
+at_100 <- sim_results |> filter(n == 100) |> arrange(desc(prob))
+top_genre <- at_100$genre[1]
+top_prob <- round(at_100$prob[1], 2)
+low_genre <- at_100$genre[nrow(at_100)]
+low_prob <- round(at_100$prob[nrow(at_100)], 2)
 ```
+
 
 ## What the Plot Shows
 
-The horizontal axis is group size and the vertical axis is the estimated probability that at least one pair shares a birthday. Both curves start near zero for tiny groups, rise at a steep slope, and level off near 1 for groups of around 50 or more. The dashed line marks 50%. With real birth data, the probability first reaches 50% at a group size of **`r min_real`** people, compared to **`r min_uniform`** when all days are equally likely. The two curves are very close, with the real-data curve sitting at or slightly above the equal-days curve, because uneven birthdays make matches a bit more likely. Each estimate comes from 5,000 simulated groups, so small bumps in the lines are simulation noise.
+The horizontal axis is the number of songs in the playlist and the vertical axis is the estimated probability of at least one back-to-back repeat. Every genre's line rises as the playlist gets longer, because a longer playlist has more neighboring pairs that could match. The lines are not the same height: for a 100-song playlist, **`r top_genre`** has the highest probability (about **`r top_prob`**) and **`r low_genre`** has the lowest (about **`r low_prob`**). Each estimate comes from 2,000 simulated playlists, so small wiggles in the lines are simulation noise rather than real differences.
 
 ## Conclusion
 
-I simulated thousands of groups of people using birthday probabilities estimated from U.S. births in 2000-2014 and compared them to the equal-days assumption. The simulation shows that you need only about `r min_real` people for a 50% chance of a shared birthday, and that the unevenness of real birthdays changes the answer very little. These results apply to groups of people whose birthdays are drawn at random from the U.S. population of births in this period, so they may not apply to groups that are not random with respect to birthday, such as a team whose members were chosen by birth date. Rerunning with more repetitions would make the curves smoother.
+I simulated thousands of shuffled playlists for each genre, using the real distribution of artists in the Spotify data, and estimated how often the same artist plays twice in a row. Longer playlists are more likely to contain a repeat, and genres where artists have more songs in the pool have higher repeat probabilities. These results apply to playlists made by picking songs completely at random from these Spotify genre pools. They may not describe real listening, since a real shuffle feature may avoid repeats and a real listener's library is not a random sample of these songs.
+
