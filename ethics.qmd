@@ -12,7 +12,7 @@ execute:
 ---
 ## My Ethical Dilemma 
 
-COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing. Scores come from a questionnaire about criminal, history, family, employment, etc. In some jurisdictions, judges see these scores when making decisions. 
+COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing.A defendant's answers to 137 questions, plus their criminal record, are turned into a score from 1 (low risk) to 10 (high risk). In some states, judges see these scores when they decide on bail and sentences (Angwin et al., 2016).  
 
 The data science component here is the predictive model and the dilemma is that ProPublic found that errors fell unevenly by race. For example, in Broward County, Florida, Black defendents who did not reoffend where labeled "high risk" more often than their white counterparts. 
 

@@ -333,14 +333,14 @@
     "href": "ethics.html",
     "title": "Ethical Dilemma",
     "section": "",
-    "text": "COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing. Scores come from a questionnaire about criminal, history, family, employment, etc. In some jurisdictions, judges see these scores when making decisions.\nThe data science component here is the predictive model and the dilemma is that ProPublic found that errors fell unevenly by race. For example, in Broward County, Florida, Black defendents who did not reoffend where labeled “high risk” more often than their white counterparts."
+    "text": "COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing.A defendant’s answers to 137 questions, plus their criminal record, are turned into a score from 1 (low risk) to 10 (high risk). In some states, judges see these scores when they decide on bail and sentences (Angwin et al., 2016).\nThe data science component here is the predictive model and the dilemma is that ProPublic found that errors fell unevenly by race. For example, in Broward County, Florida, Black defendents who did not reoffend where labeled “high risk” more often than their white counterparts."
   },
   {
     "objectID": "ethics.html#my-ethical-dilemma",
     "href": "ethics.html#my-ethical-dilemma",
     "title": "Ethical Dilemma",
     "section": "",
-    "text": "COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing. Scores come from a questionnaire about criminal, history, family, employment, etc. In some jurisdictions, judges see these scores when making decisions.\nThe data science component here is the predictive model and the dilemma is that ProPublic found that errors fell unevenly by race. For example, in Broward County, Florida, Black defendents who did not reoffend where labeled “high risk” more often than their white counterparts."
+    "text": "COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing.A defendant’s answers to 137 questions, plus their criminal record, are turned into a score from 1 (low risk) to 10 (high risk). In some states, judges see these scores when they decide on bail and sentences (Angwin et al., 2016).\nThe data science component here is the predictive model and the dilemma is that ProPublic found that errors fell unevenly by race. For example, in Broward County, Florida, Black defendents who did not reoffend where labeled “high risk” more often than their white counterparts."
   },
   {
     "objectID": "ethics.html#item-1-race-as-a-variable",
@@ -369,5 +369,19 @@
     "title": "Ethical Dilemma",
     "section": "Item #4: Making better-informed decisions",
     "text": "Item #4: Making better-informed decisions\nCOMPAS fails this principle in a couple ways. First, the formula is a secret Northpointe told ProPublica only the basics of what goes into the score, such as education level and whether the person has a job. It said the exact calculations are proprietary and would not share them (Angwin et al., 2016). So a defendant cannot see how much each answer counts toward their score. Second, the affected peple don’t know about the score until it matters. ProPublica mentions Paul Zilly, who first heard about his score during his sentencing hearing in Wisconsin, when a lot was already riding on it (Angwin et al., 2016)."
+  },
+  {
+    "objectID": "ethics.html#why-it-matters",
+    "href": "ethics.html#why-it-matters",
+    "title": "Ethical Dilemma",
+    "section": "Why it Matters?",
+    "text": "Why it Matters?\nWho benefits? Northpointe benefits from the profit, along side courts as the scores give them a cheap and fast way to make decisions when prisons are crowded and budgets are tight. (Angwin et al., 2016). This is the “profit (for a few)” and “efficiency (amidst scarcity)” from Data Feminism.\nWho is harmed? Black defendants who are labeled high risk incorrectly may face longer sentences or higher bail. Everyone faces harm if they cannot see/challenge the score.\nPower A private company’s hidden formula influences decisions about people’s freedom, and the people affected have no say. This is the “surveillance (of the minoritized)” in the quote. The disagreement shows that “fair” depends on who chooses the definition, and the people judged by the tool are not the ones choosing."
+  },
+  {
+    "objectID": "ethics.html#references",
+    "href": "ethics.html#references",
+    "title": "Ethical Dilemma",
+    "section": "References",
+    "text": "References\nAngwin, J., Larson, J., Mattu, S., & Kirchner, L. (2016, May 23). Machine bias. ProPublica. https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing\nDieterich, W., Mendoza, C., & Brennan, T. (2016, July 8). COMPAS risk scales: Demonstrating accuracy equity and predictive parity. Northpointe Inc. Research Department. https://protecciondata.es/wp-content/uploads/2025/09/ProPublica-Commentary-Final-070616.pdf"
   }
 ]
