@@ -1,0 +1,33 @@
+---
+title: "Ethical Dilemma"
+author: "Chelsea Williams"
+date: "November 24th, 2026"
+format:
+  html:
+    code-fold: true
+    code-tools: true
+execute:
+  warning: false
+  message: false
+---
+## My Ethical Dilemma 
+
+COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing. Scores come from a questionnaire about criminal, history, family, employment, etc. In some jurisdictions, judges see these scores when making decisions. 
+
+The data science component here is the predictive model and the dilemma is that ProPublic found that errors fell unevenly by race. For example, in Broward County, Florida, Black defendents who did not reoffend where labeled "high risk" more often than their white counterparts. 
+
+## Item #1: Race as a variable
+
+COMPAS does not ask about race, but Northpointe told Problublica that the formula it uses includes factors like education level and if the persn holds a job. (Angiwn et al.,2016) Northpointe's report says the inputs include prior arrests, age, and a "vocational education scale". In Broward, defendands has more prior arrests and were younger (Dieterich et al. 2016). In my opinion, these inputs can be stand ins for race. They relfect unequal policing and unequal access to jobs and schools. 
+
+## Item #2: How the data was collected
+
+The outcome COMPAS predicts is a new arrest, not a new crime (Dieterich et al., 2016). Arrests depend on where police patrol and who they stop. If one group is watched more closely, it will have more arrests, and the model will treat that group as riskier. The study also covers only one county in Florida in 2013 and 2014, so we cannot assume the results apply everywhere (Angwin et al., 2016).
+
+## Item #3: Data being used in unintended ways
+
+ProPublic reports that the creator of COMPAS, Tim Brennan, did not originally design it to be used for sentenceing. He claimed he later "softened" on that idea (Angwin et al., 2016). Still, judges in several states see the scored during sentencing. A tool build to guide treatment and supervision ended up impacting people's prison sentences. 
+
+## Item #4: Making better-informed decisions
+
+COMPAS fails this principle in a couple ways. First, the formula is a secret Northpointe told ProPublica only the basics of what goes into the score, such as education level and whether the person has a job. It said the exact calculations are proprietary and would not share them (Angwin et al., 2016). So a defendant cannot see how much each answer counts toward their score. Second, the affected peple don't know about the score until it matters. ProPublica mentions Paul Zilly, who first heard about his score during his sentencing hearing in Wisconsin, when a lot was already riding on it (Angwin et al., 2016).

@@ -16,6 +16,8 @@ website:
             href: textanalysis.qmd
           - text: "Estimate"
             href: estimate.qmd
+          - text: "Ethics"
+            href: ethics.qmd
             
 
 
