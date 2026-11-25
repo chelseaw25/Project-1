@@ -327,5 +327,47 @@
     "title": "Project 3: Does a Shuffled Playlist Repeat an Artist?",
     "section": "Description of the Simulation",
     "text": "Description of the Simulation\nI wrote two functions. back_to_back() takes the list of artists for one genre (one entry per song) and a playlist length n. It randomly picks n songs without replacement, which gives a random shuffled order. It returns TRUE if any two neighboring songs have the same artist. estimate_prob() repeats this many times with map_lgl() and takes the proportion of TRUE results, which estimates the probability of a back-to-back repeat. I then use map2_dbl() to run estimate_prob() for every combination of genre and playlist length, so I don’t have to write out each case by hand.\n\n\nCode\n# One shuffled playlist: do any two neighboring songs share an artist?\nback_to_back &lt;- function(artists, n) {\n  playlist &lt;- sample(artists, size = n, replace = FALSE)\n  any(playlist[-1] == playlist[-n])\n}\n\n# Repeat many times to estimate the probability\nestimate_prob &lt;- function(artists, n, reps = 2000) {\n  results &lt;- map_lgl(1:reps, ~ back_to_back(artists, n))\n  mean(results)\n}\n\n# A list with one vector of artists per genre\nartists_by_genre &lt;- split(songs$track_artist, songs$playlist_genre)\n\nsim_results &lt;- expand_grid(\n  genre = names(artists_by_genre),\n  n = seq(10, 200, by = 10)\n) |&gt;\n  mutate(prob = map2_dbl(genre, n, ~ estimate_prob(artists_by_genre[[.x]], .y)))\n\nhead(sim_results)\n\n\n# A tibble: 6 × 3\n  genre     n   prob\n  &lt;chr&gt; &lt;dbl&gt;  &lt;dbl&gt;\n1 edm      10 0.0115\n2 edm      20 0.033 \n3 edm      30 0.037 \n4 edm      40 0.0635\n5 edm      50 0.089 \n6 edm      60 0.082 \n\n\n\n\nCode\nsim_results |&gt;\n  ggplot(aes(x = n, y = prob, color = genre)) +\n  geom_line(linewidth = 1) +\n  labs(\n    title = \"Chance a Shuffled Playlist Repeats an Artist Back to Back\",\n    x = \"Number of songs in the playlist\",\n    y = \"Estimated probability of at least one back-to-back repeat\",\n    color = \"Genre\"\n  )\n\n\n\n\n\n\n\n\n\n\n\nCode\nat_100 &lt;- sim_results |&gt; filter(n == 100) |&gt; arrange(desc(prob))\ntop_genre &lt;- at_100$genre[1]\ntop_prob &lt;- round(at_100$prob[1], 2)\nlow_genre &lt;- at_100$genre[nrow(at_100)]\nlow_prob &lt;- round(at_100$prob[nrow(at_100)], 2)"
+  },
+  {
+    "objectID": "ethics.html",
+    "href": "ethics.html",
+    "title": "Ethical Dilemma",
+    "section": "",
+    "text": "COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing. Scores come from a questionnaire about criminal, history, family, employment, etc. In some jurisdictions, judges see these scores when making decisions.\nThe data science component here is the predictive model and the dilemma is that ProPublic found that errors fell unevenly by race. For example, in Broward County, Florida, Black defendents who did not reoffend where labeled “high risk” more often than their white counterparts."
+  },
+  {
+    "objectID": "ethics.html#my-ethical-dilemma",
+    "href": "ethics.html#my-ethical-dilemma",
+    "title": "Ethical Dilemma",
+    "section": "",
+    "text": "COMPAS is a software made by Northpoint that scores defendants on the likelihood of them reoffencing. Scores come from a questionnaire about criminal, history, family, employment, etc. In some jurisdictions, judges see these scores when making decisions.\nThe data science component here is the predictive model and the dilemma is that ProPublic found that errors fell unevenly by race. For example, in Broward County, Florida, Black defendents who did not reoffend where labeled “high risk” more often than their white counterparts."
+  },
+  {
+    "objectID": "ethics.html#item-1-race-as-a-variable",
+    "href": "ethics.html#item-1-race-as-a-variable",
+    "title": "Ethical Dilemma",
+    "section": "Item #1: Race as a variable",
+    "text": "Item #1: Race as a variable\nCOMPAS does not ask about race, but Northpointe told Problublica that the formula it uses includes factors like education level and if the persn holds a job. (Angiwn et al.,2016) Northpointe’s report says the inputs include prior arrests, age, and a “vocational education scale”. In Broward, defendands has more prior arrests and were younger (Dieterich et al. 2016). In my opinion, these inputs can be stand ins for race. They relfect unequal policing and unequal access to jobs and schools."
+  },
+  {
+    "objectID": "ethics.html#item-2-how-the-data-was-collected",
+    "href": "ethics.html#item-2-how-the-data-was-collected",
+    "title": "Ethical Dilemma",
+    "section": "Item #2: How the data was collected",
+    "text": "Item #2: How the data was collected\nThe outcome COMPAS predicts is a new arrest, not a new crime (Dieterich et al., 2016). Arrests depend on where police patrol and who they stop. If one group is watched more closely, it will have more arrests, and the model will treat that group as riskier. The study also covers only one county in Florida in 2013 and 2014, so we cannot assume the results apply everywhere (Angwin et al., 2016)."
+  },
+  {
+    "objectID": "ethics.html#item-3-data-being-used-in-unintended-ways",
+    "href": "ethics.html#item-3-data-being-used-in-unintended-ways",
+    "title": "Ethical Dilemma",
+    "section": "Item #3: Data being used in unintended ways",
+    "text": "Item #3: Data being used in unintended ways\nProPublic reports that the creator of COMPAS, Tim Brennan, did not originally design it to be used for sentenceing. He claimed he later “softened” on that idea (Angwin et al., 2016). Still, judges in several states see the scored during sentencing. A tool build to guide treatment and supervision ended up impacting people’s prison sentences."
+  },
+  {
+    "objectID": "ethics.html#item-4-making-better-informed-decisions",
+    "href": "ethics.html#item-4-making-better-informed-decisions",
+    "title": "Ethical Dilemma",
+    "section": "Item #4: Making better-informed decisions",
+    "text": "Item #4: Making better-informed decisions\nCOMPAS fails this principle in a couple ways. First, the formula is a secret Northpointe told ProPublica only the basics of what goes into the score, such as education level and whether the person has a job. It said the exact calculations are proprietary and would not share them (Angwin et al., 2016). So a defendant cannot see how much each answer counts toward their score. Second, the affected peple don’t know about the score until it matters. ProPublica mentions Paul Zilly, who first heard about his score during his sentencing hearing in Wisconsin, when a lot was already riding on it (Angwin et al., 2016)."
   }
 ]
