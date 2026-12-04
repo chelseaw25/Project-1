@@ -18,6 +18,8 @@ website:
             href: estimate.qmd
           - text: "Ethics"
             href: ethics.qmd
+          - text: "SQL"
+            href: sql.qmd
             
 
 

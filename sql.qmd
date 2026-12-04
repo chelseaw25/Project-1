@@ -1,0 +1,175 @@
+---
+title: "Project 5: Search Rates in Police Stops"
+subtitle: "in SQL"
+author: "Chelsea Williams"
+date: today
+format:
+  html:
+    code-fold: true
+    code-tools: true
+    toc: true
+execute:
+  warning: false
+  message: false
+---
+
+## Plan
+
+For project 5 I used SQL to explore the Stanford Open Policing Project database (Pierson et al. 2020). I'm interested in whether the rate at which police **search** a person during a stop differs by the person's race, and whether those differences change over time. To answer this, I combine the stop tables for three California police departments (Oakland, San Diego, and San Francisco) using `UNION ALL`, then use SQL to compute yearly and overall search rates by race. I present the results in two plots and one table. 
+
+## Connect to the database
+
+The host, user, and password are stored in my local `.Renviron` file, so they are never posted to GitHub.
+
+```{r}
+#| label: connect
+library(DBI)
+library(RMariaDB)
+library(tidyverse)
+
+Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
+con_traffic <- DBI::dbConnect(
+  RMariaDB::MariaDB(),
+  dbname = "traffic",
+  host = Sys.getenv("TRAFFIC_HOST"),
+  user = Sys.getenv("TRAFFIC_USER"),
+  password = Sys.getenv("TRAFFIC_PWD")
+)
+```
+
+## Query 1: Stops and search rates by city, year, and race
+
+I stack the three tables with `UNION ALL` (the tables all have the same `date`, `subject_race`, and `search_conducted` columns). I keep only stops with a recorded date and search indicator, pull out the year with `YEAR()`, and use `CASE WHEN` to turn the search indicator into 0/1. `GROUP BY` and `HAVING` then give a search rate for every city-year-race group that has at least 50 stops.
+
+```{sql}
+--| connection: con_traffic
+--| output.var: search_by_year
+SELECT city,
+       YEAR(date) AS year,
+       subject_race,
+       COUNT(*) AS n_stops,
+       SUM(CASE WHEN search_conducted = 1 THEN 1 ELSE 0 END) AS n_searches,
+       AVG(CASE WHEN search_conducted = 1 THEN 1 ELSE 0 END) AS search_rate
+FROM (
+  SELECT 'Oakland' AS city, date, subject_race, search_conducted
+  FROM ca_oakland_2020_04_01
+  UNION ALL
+  SELECT 'San Diego' AS city, date, subject_race, search_conducted
+  FROM ca_san_diego_2020_04_01
+  UNION ALL
+  SELECT 'San Francisco' AS city, date, subject_race, search_conducted
+  FROM ca_san_francisco_2020_04_01
+) AS all_stops
+WHERE date IS NOT NULL
+  AND search_conducted IS NOT NULL
+  AND subject_race IN ('black', 'white', 'hispanic')
+GROUP BY city, YEAR(date), subject_race
+HAVING COUNT(*) >= 50
+ORDER BY city, year, subject_race;
+```
+
+### Plot 1: Search rate over time
+
+```{r}
+#| label: plot-time
+#| fig-width: 9
+#| fig-height: 5
+search_by_year |>
+  mutate(subject_race = str_to_title(subject_race)) |>
+  ggplot(aes(x = year, y = search_rate, color = subject_race)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  facet_wrap(~ city) +
+  scale_x_continuous(breaks = seq(2008,2026, by= 4))+
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Share of Police Stops That Involved a Search, by Race",
+    subtitle = "Oakland, San Diego, and San Francisco (groups with 50+ stops)",
+    x = "Year of stop",
+    y = "Percent of stops with a search",
+    color = "Race of person stopped",
+    caption = "Source: Stanford Open Policing Project"
+  ) +
+  theme_minimal()
+```
+
+Plot 1 shows the percent of stops that involved a search, by year, for each race, with one panel per city. The three departments cover different years: Oakland 2013 to 2017, San Diego 2014 to 2017, and San Francisco 2007 to 2016. In every city, Black drivers have the highest search rate in nearly every year, and white drivers have the lowest. The one exception is early San Francisco, where Hispanic and Black rates are close in 2007 to 2009. Oakland has by far the highest rates, with Black stops ending in a search about 33% to 42% of the time, compared with 12% to 20% for white stops. Oakland's rates dipped in 2014 and 2015 and then rose in 2016 and 2017 for all three groups. San Diego's rates are lower and fairly flat, with Black rates around 8% to 10% and white rates around 2% to 4%. In San Francisco, the Black search rate stayed roughly between 14% and 18% across the decade. The Hispanic rate fell from about 15% in 2008 to about 5% to 6% by 2014, and the white rate slowly declined from about 4% to 2%. As a result, the gap between Black and Hispanic drivers in San Francisco widened over time.
+
+## Query 2: Overall search rates by city and race
+
+Here I collapse across years and compare the overall search rate and the number of stops for each city and race. `ORDER BY` sorts the groups by search rate within each city.
+
+```{sql}
+--| connection: con_traffic
+--| output.var: search_by_city
+SELECT city,
+       subject_race,
+       COUNT(*) AS n_stops,
+       AVG(CASE WHEN search_conducted = 1 THEN 1 ELSE 0 END) AS search_rate
+FROM (
+  SELECT 'Oakland' AS city, subject_race, search_conducted
+  FROM ca_oakland_2020_04_01
+  UNION ALL
+  SELECT 'San Diego' AS city, subject_race, search_conducted
+  FROM ca_san_diego_2020_04_01
+  UNION ALL
+  SELECT 'San Francisco' AS city, subject_race, search_conducted
+  FROM ca_san_francisco_2020_04_01
+) AS all_stops
+WHERE search_conducted IS NOT NULL
+  AND subject_race IN ('black', 'white', 'hispanic', 'asian/pacific islander')
+GROUP BY city, subject_race
+ORDER BY city, search_rate DESC;
+```
+
+### Plot 2: Overall search rate by city and race
+
+```{r}
+#| label: plot-city
+#| fig-width: 9
+#| fig-height: 5
+search_by_city |>
+  mutate(subject_race = str_to_title(subject_race)) |>
+  ggplot(aes(x = city, y = search_rate, fill = subject_race)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Overall Search Rate by City and Race of Person Stopped",
+    x = "City police department",
+    y = "Percent of stops with a search",
+    fill = "Race of person stopped",
+    caption = "Source: Stanford Open Policing Project"
+  ) +
+  theme_minimal()
+```
+
+Plot 2 collapses across years and compares the overall search rate by city and race. In every city, Black people are searched most often: about 38% of stops in Oakland, 15.5% in San Francisco, and 9.1% in San Diego. Hispanic people have the second-highest rate in all three cities. The lowest rates belong to Asian/Pacific Islander and white people. They are nearly tied in Oakland (16.1% and 15.4%) and exactly tied in San Diego (2.8% each), while in San Francisco Asian/Pacific Islander people are lowest (1.8%). The gap between groups is largest in relative terms in San Francisco, where the Black search rate is about 5 times the white rate (15.5% versus 3.1%). In San Diego it is about 3 times (9.1% versus 2.8%), and in Oakland about 2.5 times (38.0% versus 15.4%), even though Oakland has the largest gap in percentage points (about 23 points). Overall, Oakland has the highest search rates for every group, and San Diego has the lowest.
+
+### Table: Number of stops behind each rate
+```{r}
+#| label: table-counts
+search_by_city |>
+  mutate(n_stops = as.numeric(n_stops),
+         search_rate = scales::percent(search_rate, accuracy = 0.1),
+         n_stops = scales::comma(n_stops)) |>
+  knitr::kable(
+    col.names = c("City", "Race", "Number of stops", "Search rate"),
+    caption = "Stops and search rates by city and race"
+  )
+```
+
+The table gives the number of stops behind each search rate. Every group has thousands of stops, even the smallest (Asian/Pacific Islander people in Oakland, with 8,099), so none of the rates is based on a tiny sample. The groups making up most stops differ by city. Black people account for the largest share of stops in Oakland (78,925 of about 128,900 stops, or roughly 61%), while white people account for the largest share in San Diego (162,226, about 46%) and San Francisco (372,318, about 47%). Black people are also stopped in large numbers in San Francisco (152,196 stops, about 19% of the total). These counts show how many stops were made, not how large each group is in the population, so they cannot say by themselves whether any group is stopped more than expected.
+
+## Summary
+
+I queried three SQL tables from the Stanford Open Policing Project (Oakland, San Diego, and San Francisco), combined them with UNION ALL, and used WHERE, GROUP BY, HAVING, CASE WHEN, YEAR(), and ORDER BY to compute search rates by city, year, and race. The plots show that Black and Hispanic people were searched at higher rates than white people in all three cities, and that the size of the gap varied: it was largest in relative terms in San Francisco and largest in percentage points in Oakland. Search rates were stable or slightly falling in San Diego and San Francisco but rose in Oakland after 2015. These differences do not on their own show discrimination, because the data do not record why each stop happened or how often searches found contraband, and the three departments cover different years and may record searches differently.
+
+## Reference
+
+Pierson, Emma, Camelia Simoiu, Jan Overgoor, et al. 2020. "A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States." *Nature Human Behaviour*, 1-10.
+
+```{r}
+#| label: disconnect
+#| include: false
+DBI::dbDisconnect(con_traffic)
+```
