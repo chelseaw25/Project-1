@@ -481,5 +481,40 @@
     "title": "Project 5: Search Rates in Police Stops",
     "section": "Reference",
     "text": "Reference\nPierson, Emma, Camelia Simoiu, Jan Overgoor, et al. 2020. “A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States.” Nature Human Behaviour, 1-10."
+  },
+  {
+    "objectID": "finalpres.html#the-question",
+    "href": "finalpres.html#the-question",
+    "title": "Final Presentation - Palmer Penguins",
+    "section": "The question",
+    "text": "The question\n\nfiller"
+  },
+  {
+    "objectID": "finalpres.html#the-data",
+    "href": "finalpres.html#the-data",
+    "title": "Final Presentation - Palmer Penguins",
+    "section": "The data",
+    "text": "The data"
+  },
+  {
+    "objectID": "finalpres.html#the-plot",
+    "href": "finalpres.html#the-plot",
+    "title": "Final Presentation - Palmer Penguins",
+    "section": "The plot",
+    "text": "The plot\n\nlibrary(tidyverse)\n\n# Same data and plot as your penguins page\npenguins &lt;- read_csv(\"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-28/penguins.csv\")\n\npenguins |&gt;\n  drop_na(flipper_length_mm, body_mass_g) |&gt;\n  ggplot(aes(x = flipper_length_mm, y = body_mass_g, color = species)) +\n  geom_point(alpha = 0.7) +\n  labs(\n    title = \"Flipper Length vs. Body Mass in Palmer Penguins\",\n    x = \"Flipper length (mm)\",\n    y = \"Body mass (g)\",\n    color = \"Species\"\n  ) +\n  theme_minimal()\n\n\nWrite a caption here."
+  },
+  {
+    "objectID": "finalpres.html#what-it-shows",
+    "href": "finalpres.html#what-it-shows",
+    "title": "Final Presentation - Palmer Penguins",
+    "section": "What it shows",
+    "text": "What it shows\n\n2-3 sentences."
+  },
+  {
+    "objectID": "finalpres.html#limitations-and-takeaway",
+    "href": "finalpres.html#limitations-and-takeaway",
+    "title": "Final Presentation - Palmer Penguins",
+    "section": "Limitations and takeaway",
+    "text": "Limitations and takeaway\n\nAssociation, not cause; species differences; anything else."
   }
 ]

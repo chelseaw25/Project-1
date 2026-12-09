@@ -1,0 +1,54 @@
+---
+title: "Final Presentation - Palmer Penguins"
+author: "Chelsea Williams"
+subtitle: "December 11, 2026"
+format:
+  revealjs:
+    scrollable: true
+    slide-number: true
+    show-slide-number: all
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+## The question
+
+- filler
+
+## The data
+
+- 
+
+## The plot
+
+```{r}
+#| label: setup-and-plot
+#| fig-alt: "Write a 1-2 sentence description of what the scatterplot shows."
+#| fig-cap: "Write a caption here."
+library(tidyverse)
+
+# Same data and plot as your penguins page
+penguins <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-28/penguins.csv")
+
+penguins |>
+  drop_na(flipper_length_mm, body_mass_g) |>
+  ggplot(aes(x = flipper_length_mm, y = body_mass_g, color = species)) +
+  geom_point(alpha = 0.7) +
+  labs(
+    title = "Flipper Length vs. Body Mass in Palmer Penguins",
+    x = "Flipper length (mm)",
+    y = "Body mass (g)",
+    color = "Species"
+  ) +
+  theme_minimal()
+```
+
+## What it shows
+
+- *2-3 sentences.*
+
+## Limitations and takeaway
+
+- *Association, not cause; species differences; anything else.*

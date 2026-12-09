@@ -3,25 +3,29 @@ project:
   output-dir: docs
 
 website:
-  title: "Chelsea's Website"
+  title: "Chelsea Williams | Data Science Portfolio"
   navbar:
     left:
-      - text: Data Viz
+      - text: "About"
+        href: index.qmd
+      - text: "Visualization"
         menu:
-          - text: "Palm Trees"
+          - text: "Palm Tree Traits"
             href: tidytuesday1.qmd
-          - text: "Palmer Penguins"
+          - text: "Penguin Body Measurements"
             href: tidytuesday2.qmd
-          - text: "Text Analysis"
+      - text: "Analysis"
+        menu:
+          - text: "Emily Dickinson's Poems"
             href: textanalysis.qmd
-          - text: "Estimate"
+          - text: "Shuffled Playlist Simulation"
             href: estimate.qmd
-          - text: "Ethics"
-            href: ethics.qmd
-          - text: "SQL"
+          - text: "Police Stop Search Rates (SQL)"
             href: sql.qmd
-            
-
+      - text: "Data Ethics: COMPAS"
+        href: ethics.qmd
+      - text: "Presentation"
+        href: finalpres.qmd
 
 
 format:
