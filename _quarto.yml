@@ -3,7 +3,7 @@ project:
   output-dir: docs
 
 website:
-  title: "Chelsea Williams | Data Science Portfolio"
+  title: "Chelsea Williams"
   navbar:
     left:
       - text: "About"
