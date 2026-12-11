@@ -485,30 +485,30 @@
   {
     "objectID": "finalpres.html#the-question",
     "href": "finalpres.html#the-question",
-    "title": "Final Presentation - Palmer Penguins",
+    "title": "Final Presentation",
     "section": "The question",
-    "text": "The question\n\nfiller"
+    "text": "The question\nDo penguins with longer flippers also weigh more?\nAnd is that true for all three species?\n\nMy question is simple: if I know how long a penguin’s flipper is, does that tell me anything about how much it weighs? And does that work the same way for Adelie, Chinstrap, and Gentoo penguins, or do the species differ?"
   },
   {
     "objectID": "finalpres.html#the-data",
     "href": "finalpres.html#the-data",
-    "title": "Final Presentation - Palmer Penguins",
+    "title": "Final Presentation",
     "section": "The data",
-    "text": "The data"
+    "text": "The data\n\nPenguins from Palmer Station, Antarctica, measured by Gorman, Williams & Fraser (2014)\n344 penguins, 3 species: Adelie, Chinstrap, Gentoo\nI use three columns:\n\nflipper length (mm)\nbody mass (g)\nspecies\n\n2 penguins were missing a measurement, so the plot shows 342\n\n\nThe data comes from researchers who measured penguins on islands near Palmer Station in Antarctica. It was shared through the TidyTuesday project in 2020. There are 344 penguins from three species. I only use flipper length, body mass, and species. Two penguins were missing a measurement, so I dropped them, which leaves 342. The dataset also has bill size, island, and sex, but I’m keeping this simple."
   },
   {
     "objectID": "finalpres.html#the-plot",
     "href": "finalpres.html#the-plot",
-    "title": "Final Presentation - Palmer Penguins",
+    "title": "Final Presentation",
     "section": "The plot",
-    "text": "The plot\n\nlibrary(tidyverse)\n\n# Same data and plot as your penguins page\npenguins &lt;- read_csv(\"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-28/penguins.csv\")\n\npenguins |&gt;\n  drop_na(flipper_length_mm, body_mass_g) |&gt;\n  ggplot(aes(x = flipper_length_mm, y = body_mass_g, color = species)) +\n  geom_point(alpha = 0.7) +\n  labs(\n    title = \"Flipper Length vs. Body Mass in Palmer Penguins\",\n    x = \"Flipper length (mm)\",\n    y = \"Body mass (g)\",\n    color = \"Species\"\n  ) +\n  theme_minimal()\n\n\nWrite a caption here."
+    "text": "The plot\n\n\nFigure 1: Flipper length and body mass for 342 penguins, with a trend line for each species.\n\nEach dot is one penguin. Going right means a longer flipper, going up means a heavier penguin. The colors are the three species, and the lines are a straight-line trend for each species."
   },
   {
     "objectID": "finalpres.html#what-it-shows",
     "href": "finalpres.html#what-it-shows",
-    "title": "Final Presentation - Palmer Penguins",
+    "title": "Final Presentation",
     "section": "What it shows",
-    "text": "What it shows\n\n2-3 sentences."
+    "text": "What it shows\n\nLonger flippers go with heavier penguins. Overall correlation: 0.87 (1 would be a perfect match)\nGentoo are the biggest: about 217 mm flippers and 5076 g\nAdelie and Chinstrap are similar: about 190 to 196 mm flippers and 3,700 g\nInside each species the trend is still upward, just weaker\n\n\nTwo things stand out. First, yes: longer flippers go with heavier penguins. The correlation is about 0.87. Correlation runs from negative 1 to 1, and 0.87 is a strong positive relationship. Second, species matter a lot. Gentoo are clearly the biggest, with flippers around 217 millimeters and a typical weight over 5,000 grams. Adelie and Chinstrap are smaller and look alike on this plot. And even within a single species the lines still slope up, so it isn’t only about which species a penguin is."
   },
   {
     "objectID": "finalpres.html#limitations-and-takeaway",
@@ -516,5 +516,19 @@
     "title": "Final Presentation - Palmer Penguins",
     "section": "Limitations and takeaway",
     "text": "Limitations and takeaway\n\nAssociation, not cause; species differences; anything else."
+  },
+  {
+    "objectID": "finalpres.html#takeaway-and-limits",
+    "href": "finalpres.html#takeaway-and-limits",
+    "title": "Final Presentation",
+    "section": "Takeaway and limits",
+    "text": "Takeaway and limits\n\nFlipper length is a good clue to body mass\nPart of the strong overall pattern comes from species differences\nThis shows an association, not cause: longer flippers don’t make a penguin heavier\nNext step: add sex and bill size to see what else explains weight\n\n\nSo my answer is yes: flipper length tells us a lot about weight. But I want to be careful about two things. First, the overall pattern looks even stronger partly because the species are so different from each other. Within a species the relationship is weaker. Second, this is an association. I’m not saying longer flippers cause a penguin to weigh more. Both probably come from the penguin simply being bigger. If I had more time, I’d look at sex and bill measurements too. Thank you, and I’m happy to take questions."
+  },
+  {
+    "objectID": "finalpres.html#sources",
+    "href": "finalpres.html#sources",
+    "title": "Final Presentation",
+    "section": "Sources",
+    "text": "Sources\n\nTidyTuesday, July 28, 2020: github.com/rfordatascience/tidytuesday\nGorman, K. B., Williams, T. D., & Fraser, W. R. (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus Pygoscelis). PLoS ONE, 9(3), e90081.\nHorst, A. M., Hill, A. P., & Gorman, K. B. (2020). palmerpenguins: Palmer Archipelago (Antarctica) penguin data. R package version 0.1.0. doi:10.5281/zenodo.3960218"
   }
 ]

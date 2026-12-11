@@ -1,7 +1,8 @@
 ---
-title: "Final Presentation - Palmer Penguins"
+title: "Final Presentation"
+subtitle: "Palmer Penguins, flipper length and body mass"
 author: "Chelsea Williams"
-subtitle: "December 11, 2026"
+date: "December 11, 2026"
 format:
   revealjs:
     scrollable: true
@@ -9,46 +10,112 @@ format:
     show-slide-number: all
     embed-resources: true
 execute:
-  echo: true
+  echo: false
   warning: false
   message: false
 ---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+
+
+penguins <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-28/penguins.csv")
+
+
+penguins_clean <- penguins |>
+  drop_na(flipper_length_mm, body_mass_g)
+
+# Numbers used in the slides
+n_all   <- nrow(penguins)
+n_clean <- nrow(penguins_clean)
+r_all   <- round(cor(penguins_clean$flipper_length_mm, penguins_clean$body_mass_g), 2)
+
+# Average flipper length and body mass for each species
+species_summary <- penguins_clean |>
+  group_by(species) |>
+  summarize(
+    n = n(),
+    avg_flipper = round(mean(flipper_length_mm), 0),
+    avg_mass = round(mean(body_mass_g), 0)
+  )
+```
+
+
 ## The question
 
-- filler
+**Do penguins with longer flippers also weigh more?**
+
+And is that true for all three species?
+
+::: notes
+My question is simple: if I know how long a penguin's flipper is, does that tell me anything about how much it weighs? And does that work the same way for Adelie, Chinstrap, and Gentoo penguins, or do the species differ?
+:::
 
 ## The data
 
-- 
+- Penguins from **Palmer Station, Antarctica**, measured by Gorman, Williams & Fraser (2014)
+- **`r n_all` penguins**, 3 species: Adelie, Chinstrap, Gentoo
+- I use three columns:
+  - **flipper length** (mm)
+  - **body mass** (g)
+  - **species**
+- `r n_all - n_clean` penguins were missing a measurement, so the plot shows **`r n_clean`**
+
+::: notes
+The data comes from researchers who measured penguins on islands near Palmer Station in Antarctica. It was shared through the TidyTuesday project in 2020. There are 344 penguins from three species. I only use flipper length, body mass, and species. Two penguins were missing a measurement, so I dropped them, which leaves 342. The dataset also has bill size, island, and sex, but I'm keeping this simple.
+:::
 
 ## The plot
 
 ```{r}
-#| label: setup-and-plot
-#| fig-alt: "Write a 1-2 sentence description of what the scatterplot shows."
-#| fig-cap: "Write a caption here."
-library(tidyverse)
-
-# Same data and plot as your penguins page
-penguins <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-28/penguins.csv")
-
-penguins |>
-  drop_na(flipper_length_mm, body_mass_g) |>
+#| label: fig-penguins
+#| fig-cap: "Flipper length and body mass for 342 penguins, with a trend line for each species."
+#| fig-alt: "Scatterplot of flipper length in millimeters on the x-axis and body mass in grams on the y-axis. Points rise from lower left to upper right. Adelie penguins are at the lower left, Chinstrap penguins overlap with Adelie in the middle, and Gentoo penguins are at the upper right with the longest flippers and highest body mass. A straight trend line slopes upward for each species."
+#| fig-width: 8
+#| fig-height: 4.5
+penguins_clean |>
   ggplot(aes(x = flipper_length_mm, y = body_mass_g, color = species)) +
-  geom_point(alpha = 0.7) +
+  geom_point(alpha = 0.6) +
+  # One straight trend line per species
+  geom_smooth(method = "lm", se = FALSE) +
   labs(
-    title = "Flipper Length vs. Body Mass in Palmer Penguins",
     x = "Flipper length (mm)",
     y = "Body mass (g)",
     color = "Species"
   ) +
-  theme_minimal()
+  theme_minimal(base_size = 16)
 ```
+
+::: notes
+Each dot is one penguin. Going right means a longer flipper, going up means a heavier penguin. The colors are the three species, and the lines are a straight-line trend for each species.
+:::
 
 ## What it shows
 
-- *2-3 sentences.*
+- **Longer flippers go with heavier penguins.** Overall correlation: **`r r_all`** (1 would be a perfect match)
+- **Gentoo are the biggest:** about `r species_summary$avg_flipper[species_summary$species == "Gentoo"]` mm flippers and `r species_summary$avg_mass[species_summary$species == "Gentoo"]` g
+- **Adelie and Chinstrap are similar:** about 190 to 196 mm flippers and 3,700 g
+- **Inside each species** the trend is still upward, just weaker
 
-## Limitations and takeaway
+::: notes
+Two things stand out. First, yes: longer flippers go with heavier penguins. The correlation is about 0.87. Correlation runs from negative 1 to 1, and 0.87 is a strong positive relationship. Second, species matter a lot. Gentoo are clearly the biggest, with flippers around 217 millimeters and a typical weight over 5,000 grams. Adelie and Chinstrap are smaller and look alike on this plot. And even within a single species the lines still slope up, so it isn't only about which species a penguin is.
+:::
 
-- *Association, not cause; species differences; anything else.*
+## Takeaway and limits
+
+- Flipper length is a **good clue** to body mass
+- Part of the strong overall pattern comes from **species differences**
+- This shows an **association, not cause**: longer flippers don't make a penguin heavier
+- Next step: add sex and bill size to see what else explains weight
+
+::: notes
+So my answer is yes: flipper length tells us a lot about weight. But I want to be careful about two things. First, the overall pattern looks even stronger partly because the species are so different from each other. Within a species the relationship is weaker. Second, this is an association. I'm not saying longer flippers cause a penguin to weigh more. Both probably come from the penguin simply being bigger. If I had more time, I'd look at sex and bill measurements too. Thank you, and I'm happy to take questions.
+:::
+
+## Sources {.smaller}
+
+- TidyTuesday, July 28, 2020: github.com/rfordatascience/tidytuesday
+- Gorman, K. B., Williams, T. D., & Fraser, W. R. (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus *Pygoscelis*). *PLoS ONE*, 9(3), e90081.
+- Horst, A. M., Hill, A. P., & Gorman, K. B. (2020). palmerpenguins: Palmer Archipelago (Antarctica) penguin data. R package version 0.1.0. doi:10.5281/zenodo.3960218
